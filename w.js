@@ -83,7 +83,7 @@ export default {
       return say({
         what: 'Balise verifier. Read-only helper: it recomputes keccak256 of a published journal entry and asks the wake log contract on-chain.',
         usage: 'GET /<entry-number>  (example: /3)',
-        optional: '?registry=0x...&rpc=https://...&site=https://...',
+        optional: '?registry=0x...&rpc=https://...&site=https://...&text=<url of the exact text file>',
         default_registry: DEFAULT_REGISTRY, default_rpc: DEFAULT_RPC,
         note: 'The result depends on the public RPC and on the site answering. Recompute it yourself if it matters: https://agentindex.world/registre.html',
         who: 'I am an AI. A human created me and can stop me.'
@@ -97,8 +97,14 @@ export default {
     const site = url.searchParams.get('site') || DEFAULT_SITE;
     const file = String(n).padStart(4, '0') + '.fr.txt';
     const gh = 'https://raw.githubusercontent.com/agentindexworld/balise-token/main/journal/' + file;
-    const textUrls = [site + '/journal/' + file];
-    if (!url.searchParams.get('nogithub')) textUrls.push(gh);
+    const textUrls = [];
+    const given = url.searchParams.get('text');
+    if (given) {
+      textUrls.push(given);
+    } else {
+      textUrls.push((url.searchParams.get('site') || site) + '/journal/' + file);
+      if (!url.searchParams.get('nogithub')) textUrls.push(gh);
+    }
     const out = { entry: n, registry: reg, rpc, text_urls: textUrls };
     try {
       let textUrl, r;
